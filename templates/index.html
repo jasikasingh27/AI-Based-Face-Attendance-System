@@ -1,0 +1,220 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AI Face Attendance System</title>
+
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+</head>
+
+<body>
+
+    <div class="dashboard">
+
+        <!-- Sidebar -->
+        <aside class="sidebar">
+
+            <div class="logo">
+                <i class="fa-solid fa-face-smile"></i>
+                <span>FaceAttend AI</span>
+            </div>
+
+            <p class="menu-heading">MAIN MENU</p>
+
+            <a href="{{ url_for('home') }}" class="nav-link active">
+                <i class="fa-solid fa-house"></i> Dashboard
+            </a>
+
+            <a href="{{ url_for('students') }}" class="nav-link">
+                <i class="fa-solid fa-users"></i> Manage Students
+            </a>
+
+            <a href="{{ url_for('live_attendance') }}" class="nav-link">
+                <i class="fa-solid fa-camera"></i> Face Attendance
+            </a>
+
+            <a href="{{ url_for('attendance_records') }}" class="nav-link">
+                <i class="fa-solid fa-calendar-check"></i> Attendance Records
+            </a>
+
+            <!-- Reports & Analytics -->
+            <a href="{{ url_for('reports') }}" class="nav-link">
+                <i class="fa-solid fa-chart-line"></i> Reports & Analytics
+            </a>
+
+            <div class="sidebar-bottom">
+
+                <a href="{{ url_for('logout') }}" class="nav-link logout-link">
+                    <i class="fa-solid fa-arrow-right-from-bracket"></i> Logout
+                </a>
+
+                <p>AI Face Attendance System</p>
+                <small>Role: {{ session.get('role', 'admin')|upper }} &bull; v1.0</small>
+
+            </div>
+
+        </aside>
+
+        <!-- Main Content -->
+        <main class="main-content">
+
+            <!-- Topbar -->
+            <header class="topbar">
+
+                <div>
+                    <h2>Dashboard Overview</h2>
+                    <p>Welcome to your attendance management system.</p>
+                </div>
+
+                <div class="topbar-right">
+                    <div class="user-profile-widget">
+                        <i class="fa-solid fa-circle-user" style="font-size:30px; color:#2563eb;"></i>
+                        <div class="user-meta">
+                            <span class="user-name">{{ session.get('username', 'Administrator') }}</span>
+                            <span class="role-badge role-badge-admin">{{ session.get('role', 'admin') }}</span>
+                        </div>
+                    </div>
+
+                    <a href="{{ url_for('logout') }}" class="logout-btn" title="Sign out of admin session">
+                        <i class="fa-solid fa-arrow-right-from-bracket"></i>
+                        <span>Logout</span>
+                    </a>
+                </div>
+
+            </header>
+
+            <!-- Flash Alert Messages -->
+            {% with messages = get_flashed_messages(with_categories=true) %}
+            {% if messages %}
+            <div class="alert-container">
+                {% for category, message in messages %}
+                <div class="alert alert-{{ 'error' if category == 'error' else ('success' if category == 'success' else ('warning' if category == 'warning' else 'info')) }}">
+                    <i class="fa-solid {{ 'fa-circle-exclamation' if category in ['error', 'warning'] else 'fa-circle-check' }}"></i>
+                    <span>{{ message }}</span>
+                </div>
+                {% endfor %}
+            </div>
+            {% endif %}
+            {% endwith %}
+
+            <!-- Welcome Section -->
+            <section class="welcome">
+
+                <div>
+                    <h1>Welcome Back, {{ session.get('username', 'Admin') }}!</h1>
+                    <p>Monitor students and manage attendance from one place.</p>
+                </div>
+
+                <i class="fa-solid fa-face-smile-beam"></i>
+
+            </section>
+
+            <!-- Statistics -->
+            <section class="stats-grid">
+
+                <div class="stat-card">
+                    <div class="stat-icon blue">
+                        <i class="fa-solid fa-users"></i>
+                    </div>
+                    <p>Total Students</p>
+                    <h2>{{ total_students }}</h2>
+                    <small>Registered students</small>
+                </div>
+
+                <div class="stat-card">
+                    <div class="stat-icon green">
+                        <i class="fa-solid fa-user-check"></i>
+                    </div>
+                    <p>Present Today</p>
+                    <h2>{{ present_today }}</h2>
+                    <small>Attendance marked</small>
+                </div>
+
+                <div class="stat-card">
+                    <div class="stat-icon orange">
+                        <i class="fa-solid fa-user-clock"></i>
+                    </div>
+                    <p>Absent Today</p>
+                    <h2>{{ absent_today }}</h2>
+                    <small>Not yet marked present</small>
+                </div>
+
+                <div class="stat-card">
+                    <div class="stat-icon purple">
+                        <i class="fa-solid fa-chart-pie"></i>
+                    </div>
+                    <p>Attendance Rate</p>
+                    <h2>{{ attendance_rate }}%</h2>
+                    <small>Today's attendance</small>
+                </div>
+
+            </section>
+
+            <!-- Quick Actions -->
+            <section class="section">
+
+                <h2>Quick Actions</h2>
+
+                <div class="actions-grid">
+
+                    <!-- Add Student -->
+                    <div class="action-card">
+
+                        <i class="fa-solid fa-user-plus"></i>
+                        <h3>Add Student</h3>
+                        <p>Register a new student.</p>
+
+                        <a href="{{ url_for('add_student') }}">
+                            Get Started
+                            <i class="fa-solid fa-arrow-right"></i>
+                        </a>
+
+                    </div>
+
+                    <!-- Start Live Attendance -->
+                    <div class="action-card">
+
+                        <i class="fa-solid fa-camera"></i>
+                        <h3>Start Attendance</h3>
+                        <p>Open the live webcam face recognition page.</p>
+
+                        <a href="{{ url_for('live_attendance') }}">
+                            Get Started
+                            <i class="fa-solid fa-arrow-right"></i>
+                        </a>
+
+                    </div>
+
+                    <!-- View Records -->
+                    <div class="action-card">
+
+                        <i class="fa-solid fa-clipboard-list"></i>
+                        <h3>View Records</h3>
+                        <p>Check student attendance records.</p>
+
+                        <a href="{{ url_for('attendance_records') }}">
+                            Get Started
+                            <i class="fa-solid fa-arrow-right"></i>
+                        </a>
+
+                    </div>
+
+                </div>
+
+            </section>
+
+            <!-- Footer -->
+            <footer>
+                AI Face Attendance System © 2026 | Powered by Python & Flask
+            </footer>
+
+        </main>
+
+    </div>
+
+</body>
+
+</html>

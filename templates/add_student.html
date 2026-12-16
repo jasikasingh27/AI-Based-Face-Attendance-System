@@ -1,0 +1,197 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Add Student - FaceAttend AI</title>
+
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+
+    <style>
+        .form-card {
+            background: #ffffff;
+            padding: 32px;
+            border-radius: 14px;
+            box-shadow: 0 4px 18px rgba(0, 0, 0, 0.05);
+            max-width: 650px;
+        }
+
+        .form-row {
+            margin-bottom: 20px;
+        }
+
+        .form-row label {
+            display: block;
+            font-size: 13.5px;
+            font-weight: 600;
+            color: #334155;
+            margin-bottom: 7px;
+        }
+
+        .form-row input {
+            width: 100%;
+            padding: 11px 14px;
+            border: 1.5px solid #e2e8f0;
+            border-radius: 8px;
+            font-size: 14px;
+            background: #f8fafc;
+            color: #1e293b;
+            transition: all 0.2s ease;
+        }
+
+        .form-row input:focus {
+            outline: none;
+            border-color: #2563eb;
+            background: #ffffff;
+            box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.12);
+        }
+
+        .form-hint {
+            display: block;
+            font-size: 12px;
+            color: #64748b;
+            margin-top: 5px;
+        }
+
+        .submit-btn {
+            padding: 12px 24px;
+            border: none;
+            border-radius: 8px;
+            background: #2563eb;
+            color: #ffffff;
+            font-size: 14.5px;
+            font-weight: 600;
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            transition: 0.2s ease;
+        }
+
+        .submit-btn:hover {
+            background: #1d4ed8;
+            transform: translateY(-1px);
+        }
+    </style>
+</head>
+
+<body style="background: #f4f6fb;">
+
+    <div class="main-content" style="max-width: 900px; margin: 0 auto; padding: 30px 20px;">
+
+        <!-- Top Header Navigation -->
+        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:28px; flex-wrap:wrap; gap:16px;">
+            <div>
+                <a href="{{ url_for('students') }}" style="color:#2563eb; text-decoration:none; font-size:13.5px; font-weight:600; display:inline-flex; align-items:center; gap:6px; margin-bottom:6px;">
+                    <i class="fa-solid fa-arrow-left"></i> Back to Manage Students
+                </a>
+                <h1 style="font-size:26px;">Add New Student</h1>
+                <p style="color:#64748b;">Create a new student profile and set credentials.</p>
+            </div>
+
+            <div class="topbar-right">
+                <div class="user-profile-widget">
+                    <i class="fa-solid fa-circle-user" style="font-size:28px; color:#2563eb;"></i>
+                    <div class="user-meta">
+                        <span class="user-name">{{ session.get('username', 'Administrator') }}</span>
+                        <span class="role-badge role-badge-admin">{{ session.get('role', 'admin') }}</span>
+                    </div>
+                </div>
+
+                <a href="{{ url_for('logout') }}" class="logout-btn" title="Sign out of admin session">
+                    <i class="fa-solid fa-arrow-right-from-bracket"></i>
+                    <span>Logout</span>
+                </a>
+            </div>
+        </div>
+
+        <!-- Flash Messages -->
+        {% with messages = get_flashed_messages(with_categories=true) %}
+        {% if messages %}
+        <div class="alert-container">
+            {% for category, message in messages %}
+            <div class="alert alert-{{ 'error' if category == 'error' else ('success' if category == 'success' else ('warning' if category == 'warning' else 'info')) }}">
+                <i class="fa-solid {{ 'fa-circle-exclamation' if category in ['error', 'warning'] else 'fa-circle-check' }}"></i>
+                <span>{{ message }}</span>
+            </div>
+            {% endfor %}
+        </div>
+        {% endif %}
+        {% endwith %}
+
+        <div class="form-card">
+
+            <form method="POST" action="{{ url_for('add_student') }}">
+
+                <div class="form-row">
+                    <label for="student_id">Student ID *</label>
+                    <input type="text" id="student_id" name="student_id" value="{{ student_id or '' }}" placeholder="e.g. BWU/BTS/24/299" required>
+                    <small class="form-hint">Unique institutional ID used as student's login username.</small>
+                </div>
+
+                <div class="form-row">
+                    <label for="name">Full Name *</label>
+                    <input type="text" id="name" name="name" value="{{ name or '' }}" placeholder="Enter student's full name" required>
+                </div>
+
+                <div class="form-row">
+                    <label for="roll_number">Roll Number *</label>
+                    <input type="text" id="roll_number" name="roll_number" value="{{ roll_number or '' }}" placeholder="e.g. 987654" required>
+                </div>
+
+                <div style="display:grid; grid-template-columns: 1fr 1fr; gap:16px;">
+                    <div class="form-row">
+                        <label for="department">Department *</label>
+                        <input type="text" id="department" name="department" value="{{ department or '' }}" placeholder="e.g. Computer Science" required>
+                    </div>
+
+                    <div class="form-row">
+                        <label for="semester">Semester *</label>
+                        <input type="number" id="semester" name="semester" min="1" max="12" value="{{ semester or '' }}" placeholder="e.g. 4" required>
+                    </div>
+                </div>
+
+                <div class="form-row">
+                    <label for="email">Email Address *</label>
+                    <input type="email" id="email" name="email" value="{{ email or '' }}" placeholder="e.g. student@example.com" required>
+                </div>
+
+                <div class="form-row">
+                    <label for="phone">Phone (Optional)</label>
+                    <input type="tel" id="phone" name="phone" value="{{ phone or '' }}" placeholder="e.g. +91 9876543210">
+                </div>
+
+                <div class="form-row" style="background: #eff6ff; border: 1px solid #bfdbfe; padding: 16px; border-radius: 10px;">
+                    <div style="font-weight: 600; color: #1e40af; margin-bottom: 5px; display: flex; align-items: center; gap: 7px;">
+                        <i class="fa-solid fa-user-lock"></i>
+                        <span>Automatic Student Login Creation</span>
+                    </div>
+                    <p style="font-size: 13px; color: #1e40af; margin: 0; line-height: 1.4;">
+                        A student login account will be generated automatically with their <strong>Student ID</strong>.
+                        A temporary password will be securely hashed with bcrypt and shown to you once after saving so you can share it with the student.
+                    </p>
+                </div>
+
+                <div style="margin-top: 25px; display:flex; gap:12px; align-items:center;">
+                    <button type="submit" class="submit-btn">
+                        <i class="fa-solid fa-floppy-disk"></i>
+                        <span>Save Student</span>
+                    </button>
+
+                    <a href="{{ url_for('students') }}" style="color:#64748b; text-decoration:none; font-size:14px; padding:10px 14px;">
+                        Cancel
+                    </a>
+                </div>
+
+            </form>
+
+        </div>
+
+    </div>
+
+</body>
+
+</html>

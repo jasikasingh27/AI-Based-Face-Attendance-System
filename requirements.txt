@@ -1,0 +1,32 @@
+# ============================================================
+# Face Attendance System - requirements.txt
+# ============================================================
+# STEP 1 only needs the packages below (SQLite is built into
+# Python's standard library, so no separate DB driver is needed).
+#
+# Packages for later steps (face detection, recognition,
+# liveness, GUI, charts, reports) are listed further down but
+# commented out. We will uncomment them step by step so you
+# only install what the current step actually uses.
+# ============================================================
+
+# --- Step 1: Config + Database ---
+python-dotenv==1.0.1        # load settings from a .env file (no hard-coded secrets)
+
+# --- Step 2 (Admin auth) - will uncomment later ---
+# bcrypt==4.2.0
+
+# --- Step 3-5 (Face detection / liveness / embeddings) - later ---
+# opencv-python==4.10.0.84
+# mediapipe==0.10.14
+# face_recognition==1.3.0
+# numpy==1.26.4
+
+# --- Step 8-9 (GUI / dashboard / charts) - later ---
+# customtkinter==5.2.2
+# matplotlib==3.9.2
+# Pillow==10.4.0
+
+# --- Step 9 (Reports/export) - later ---
+# pandas==2.2.3
+# openpyxl==3.1.5

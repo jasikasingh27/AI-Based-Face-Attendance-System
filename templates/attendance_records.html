@@ -1,0 +1,290 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Attendance Records | FaceAttend AI</title>
+
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+
+    <style>
+        .records-container {
+            margin-top: 25px;
+            background: white;
+            padding: 25px;
+            border-radius: 12px;
+            box-shadow: 0 3px 15px rgba(0, 0, 0, 0.05);
+        }
+
+        .records-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 15px;
+            flex-wrap: wrap;
+            margin-bottom: 22px;
+        }
+
+        .records-header h2 {
+            margin: 0;
+        }
+
+        .filter-form {
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+            align-items: center;
+        }
+
+        .filter-form input {
+            padding: 10px 12px;
+            border: 1px solid #ddd;
+            border-radius: 7px;
+            font-size: 14px;
+        }
+
+        .filter-form button,
+        .clear-btn {
+            padding: 10px 16px;
+            border: none;
+            border-radius: 7px;
+            background: #2563eb;
+            color: white;
+            cursor: pointer;
+            text-decoration: none;
+            font-size: 14px;
+        }
+
+        .clear-btn {
+            background: #64748b;
+        }
+
+        .table-wrapper {
+            width: 100%;
+            overflow-x: auto;
+        }
+
+        .records-table {
+            width: 100%;
+            border-collapse: collapse;
+            min-width: 650px;
+        }
+
+        .records-table th,
+        .records-table td {
+            padding: 14px 12px;
+            text-align: left;
+            border-bottom: 1px solid #eee;
+            font-size: 14px;
+        }
+
+        .records-table th {
+            background: #f8fafc;
+            color: #475569;
+        }
+
+        .records-table tr:hover {
+            background: #f8fafc;
+        }
+
+        .present-badge {
+            background: #dcfce7;
+            color: #15803d;
+            padding: 5px 11px;
+            border-radius: 20px;
+            font-size: 12px;
+            font-weight: 600;
+        }
+
+        .empty-message {
+            text-align: center;
+            padding: 35px;
+            color: #64748b;
+        }
+
+        .record-count {
+            color: #64748b;
+            font-size: 14px;
+            margin-top: 18px;
+        }
+
+        @media (max-width: 600px) {
+            .records-container {
+                padding: 15px;
+            }
+
+            .filter-form {
+                width: 100%;
+            }
+
+            .filter-form input {
+                flex: 1;
+                min-width: 130px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+    <div class="dashboard">
+
+        <!-- Sidebar -->
+        <aside class="sidebar">
+
+            <div class="logo">
+                <i class="fa-solid fa-face-smile"></i>
+                <span>FaceAttend AI</span>
+            </div>
+
+            <p class="menu-heading">MAIN MENU</p>
+
+            <a href="{{ url_for('home') }}" class="nav-link">
+                <i class="fa-solid fa-house"></i> Dashboard
+            </a>
+
+            <a href="{{ url_for('students') }}" class="nav-link">
+                <i class="fa-solid fa-users"></i> Manage Students
+            </a>
+
+            <a href="{{ url_for('live_attendance') }}" class="nav-link">
+                <i class="fa-solid fa-camera"></i> Face Attendance
+            </a>
+
+            <a href="{{ url_for('attendance_records') }}" class="nav-link active">
+                <i class="fa-solid fa-calendar-check"></i> Attendance Records
+            </a>
+
+            <a href="{{ url_for('reports') }}" class="nav-link">
+                <i class="fa-solid fa-chart-line"></i> Reports & Analytics
+            </a>
+
+            <div class="sidebar-bottom">
+                <a href="{{ url_for('logout') }}" class="nav-link logout-link">
+                    <i class="fa-solid fa-arrow-right-from-bracket"></i> Logout
+                </a>
+
+                <p>AI Face Attendance System</p>
+                <small>Role: {{ session.get('role', 'admin')|upper }} &bull; v1.0</small>
+            </div>
+
+        </aside>
+
+        <!-- Main Content -->
+        <main class="main-content">
+
+            <header class="topbar">
+                <div>
+                    <h2>Attendance Records</h2>
+                    <p>View and manage student attendance history.</p>
+                </div>
+
+                <div class="topbar-right">
+                    <div class="user-profile-widget">
+                        <i class="fa-solid fa-circle-user" style="font-size:30px; color:#2563eb;"></i>
+                        <div class="user-meta">
+                            <span class="user-name">{{ session.get('username', 'Administrator') }}</span>
+                            <span class="role-badge role-badge-admin">{{ session.get('role', 'admin') }}</span>
+                        </div>
+                    </div>
+
+                    <a href="{{ url_for('logout') }}" class="logout-btn" title="Sign out of admin session">
+                        <i class="fa-solid fa-arrow-right-from-bracket"></i>
+                        <span>Logout</span>
+                    </a>
+                </div>
+            </header>
+
+            <section class="records-container">
+
+                <div class="records-header">
+                    <div>
+                        <h2>All Attendance Records</h2>
+                        <p>Attendance stored in your local database.</p>
+                    </div>
+
+                    <!-- Search and Date Filter -->
+                    <form method="GET" action="{{ url_for('attendance_records') }}" class="filter-form">
+
+                        <input type="text" name="search" placeholder="Search student..." value="{{ search }}">
+
+                        <input type="date" name="date" value="{{ selected_date }}">
+
+                        <button type="submit">
+                            <i class="fa-solid fa-filter"></i> Filter
+                        </button>
+
+                        <a href="{{ url_for('attendance_records') }}" class="clear-btn">Clear</a>
+
+                    </form>
+                </div>
+
+                <!-- Attendance Table -->
+                <div class="table-wrapper">
+
+                    <table class="records-table">
+
+                        <thead>
+                            <tr>
+                                <th>Student ID</th>
+                                <th>Student Name</th>
+                                <th>Department</th>
+                                <th>Date</th>
+                                <th>Time</th>
+                                <th>Status</th>
+                            </tr>
+                        </thead>
+
+                        <tbody>
+
+                            {% for record in records %}
+
+                            <tr>
+                                <td>{{ record.student_id }}</td>
+                                <td>{{ record.name }}</td>
+                                <td>{{ record.department }}</td>
+                                <td>{{ record.date }}</td>
+                                <td>{{ record.time }}</td>
+                                <td>
+                                    <span class="present-badge">
+                                        {{ record.status }}
+                                    </span>
+                                </td>
+                            </tr>
+
+                            {% else %}
+
+                            <tr>
+                                <td colspan="6" class="empty-message">
+                                    <i class="fa-solid fa-folder-open"></i>
+                                    <p>No attendance records found.</p>
+                                </td>
+                            </tr>
+
+                            {% endfor %}
+
+                        </tbody>
+
+                    </table>
+
+                </div>
+
+                <p class="record-count">
+                    Total records found: <strong>{{ records|length }}</strong>
+                </p>
+
+            </section>
+
+            <footer>
+                AI Face Attendance System © 2026 | Powered by Python & Flask
+            </footer>
+
+        </main>
+
+    </div>
+
+</body>
+
+</html>

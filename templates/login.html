@@ -1,0 +1,219 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Sign In | FaceAttend AI - Attendance System</title>
+
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+</head>
+
+<body class="login-body">
+
+    <div class="login-wrapper">
+
+        <div class="login-card">
+
+            <!-- System Branding -->
+            <div class="login-brand">
+                <div class="login-brand-icon">
+                    <i class="fa-solid fa-face-smile"></i>
+                </div>
+                <h1>FaceAttend AI</h1>
+                <p>Facial Recognition Attendance Management System</p>
+            </div>
+
+            <!-- Flash Alert Messages -->
+            {% with messages = get_flashed_messages(with_categories=true) %}
+            {% if messages %}
+            <div class="alert-container">
+                {% for category, message in messages %}
+                <div class="alert alert-{{ 'error' if category == 'error' else ('success' if category == 'success' else ('warning' if category == 'warning' else 'info')) }}">
+                    <i class="fa-solid {{ 'fa-circle-exclamation' if category in ['error', 'warning'] else 'fa-circle-check' }}"></i>
+                    <span>{{ message }}</span>
+                </div>
+                {% endfor %}
+            </div>
+            {% endif %}
+            {% endwith %}
+
+            <!-- Role Selector Tabs -->
+            <div class="login-tabs">
+                <button type="button"
+                        class="login-tab-btn {{ 'active' if active_tab != 'student' else '' }}"
+                        id="tab-admin-btn"
+                        onclick="switchTab('admin')">
+                    <i class="fa-solid fa-user-shield"></i>
+                    <span>Administrator</span>
+                </button>
+
+                <button type="button"
+                        class="login-tab-btn {{ 'active' if active_tab == 'student' else '' }}"
+                        id="tab-student-btn"
+                        onclick="switchTab('student')">
+                    <i class="fa-solid fa-graduation-cap"></i>
+                    <span>Student Portal</span>
+                </button>
+            </div>
+
+            <!-- ================= ADMIN LOGIN FORM ================= -->
+            <form id="admin-form"
+                  method="POST"
+                  action="{{ url_for('login', next=request.args.get('next')) }}"
+                  style="display: {{ 'block' if active_tab != 'student' else 'none' }};">
+
+                <input type="hidden" name="login_type" value="admin">
+
+                <div class="login-form-group">
+                    <label for="admin-username">Admin Username</label>
+                    <div class="input-with-icon">
+                        <i class="fa-solid fa-user input-icon"></i>
+                        <input type="text"
+                               id="admin-username"
+                               name="username"
+                               placeholder="Enter your username"
+                               value="{{ username or '' }}"
+                               autocomplete="username"
+                               required>
+                    </div>
+                </div>
+
+                <div class="login-form-group">
+                    <label for="admin-password">Password</label>
+                    <div class="input-with-icon">
+                        <i class="fa-solid fa-lock input-icon"></i>
+                        <input type="password"
+                               id="admin-password"
+                               name="password"
+                               placeholder="Enter admin password"
+                               autocomplete="current-password"
+                               required>
+                        <button type="button"
+                                class="toggle-password-btn"
+                                onclick="togglePasswordVisibility('admin-password', this)"
+                                title="Show/Hide password">
+                            <i class="fa-regular fa-eye"></i>
+                        </button>
+                    </div>
+                </div>
+
+                <button type="submit" class="login-submit-btn" id="admin-submit-btn">
+                    <span>Sign In to Dashboard</span>
+                    <i class="fa-solid fa-arrow-right"></i>
+                </button>
+
+                <div class="login-helper-note">
+                    <i class="fa-solid fa-shield-halved" style="color:#2563eb; margin-right:6px;"></i>
+                    <span>Administrator privileges grant full control over student records, live webcam attendance, face registration, and analytics.</span>
+                </div>
+
+            </form>
+
+            <!-- ================= STUDENT LOGIN FORM ================= -->
+            <form id="student-form"
+                  method="POST"
+                  action="{{ url_for('login', next=request.args.get('next')) }}"
+                  style="display: {{ 'block' if active_tab == 'student' else 'none' }};">
+
+                <input type="hidden" name="login_type" value="student">
+
+                <div class="login-form-group">
+                    <label for="student-id">Student ID</label>
+                    <div class="input-with-icon">
+                        <i class="fa-solid fa-id-card input-icon"></i>
+                        <input type="text"
+                               id="student-id"
+                               name="student_id"
+                               placeholder="e.g. BWU/BTS/24/281"
+                               value="{{ student_id or '' }}"
+                               autocomplete="username"
+                               required>
+                    </div>
+                </div>
+
+                <div class="login-form-group">
+                    <label for="student-password">Password</label>
+                    <div class="input-with-icon">
+                        <i class="fa-solid fa-lock input-icon"></i>
+                        <input type="password"
+                               id="student-password"
+                               name="password"
+                               placeholder="Enter student password"
+                               autocomplete="current-password"
+                               required>
+                        <button type="button"
+                                class="toggle-password-btn"
+                                onclick="togglePasswordVisibility('student-password', this)"
+                                title="Show/Hide password">
+                            <i class="fa-regular fa-eye"></i>
+                        </button>
+                    </div>
+                </div>
+
+                <button type="submit" class="login-submit-btn" id="student-submit-btn">
+                    <span>Sign In to Student Portal</span>
+                    <i class="fa-solid fa-arrow-right"></i>
+                </button>
+
+                <div class="login-helper-note">
+                    <i class="fa-solid fa-circle-info" style="color:#2563eb; margin-right:6px;"></i>
+                    <span>First time logging in? Your initial default password is your <strong>Roll Number</strong>.</span>
+                </div>
+
+            </form>
+
+            <!-- Footer Details -->
+            <div class="login-footer-info">
+                <span>AI Face Attendance System &bull; Secure Local Authentication</span>
+            </div>
+
+        </div>
+
+    </div>
+
+    <script>
+        function switchTab(type) {
+            const adminBtn = document.getElementById('tab-admin-btn');
+            const studentBtn = document.getElementById('tab-student-btn');
+            const adminForm = document.getElementById('admin-form');
+            const studentForm = document.getElementById('student-form');
+
+            if (type === 'admin') {
+                adminBtn.classList.add('active');
+                studentBtn.classList.remove('active');
+                adminForm.style.display = 'block';
+                studentForm.style.display = 'none';
+                const adminInput = document.getElementById('admin-username');
+                if (adminInput) adminInput.focus();
+            } else {
+                studentBtn.classList.add('active');
+                adminBtn.classList.remove('active');
+                studentForm.style.display = 'block';
+                adminForm.style.display = 'none';
+                const studentInput = document.getElementById('student-id');
+                if (studentInput) studentInput.focus();
+            }
+        }
+
+        function togglePasswordVisibility(inputId, btn) {
+            const input = document.getElementById(inputId);
+            const icon = btn.querySelector('i');
+            if (!input || !icon) return;
+
+            if (input.type === 'password') {
+                input.type = 'text';
+                icon.classList.remove('fa-eye');
+                icon.classList.add('fa-eye-slash');
+            } else {
+                input.type = 'password';
+                icon.classList.remove('fa-eye-slash');
+                icon.classList.add('fa-eye');
+            }
+        }
+    </script>
+
+</body>
+
+</html>

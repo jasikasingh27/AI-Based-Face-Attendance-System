@@ -1,0 +1,363 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Face Enrollment | Face Attendance System</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+
+    <style>
+        .enrollment-container {
+            max-width: 850px;
+            margin: 40px auto;
+            padding: 25px;
+        }
+
+        .enrollment-card {
+            background: var(--card-bg, #ffffff);
+            padding: 25px;
+            border-radius: 14px;
+            box-shadow: 0 4px 18px rgba(0, 0, 0, 0.08);
+        }
+
+        .enrollment-card h2 {
+            margin-bottom: 10px;
+        }
+
+        .enrollment-card p {
+            margin-bottom: 18px;
+        }
+
+        .student-select {
+            width: 100%;
+            padding: 12px;
+            margin: 10px 0 20px;
+            border-radius: 8px;
+            border: 1px solid #ccc;
+            font-size: 15px;
+        }
+
+        .camera-box {
+            width: 100%;
+            max-width: 600px;
+            margin: 15px auto;
+            background: #111;
+            border-radius: 12px;
+            overflow: hidden;
+        }
+
+        #video {
+            width: 100%;
+            display: block;
+            transform: scaleX(-1);
+        }
+
+        .capture-progress {
+            margin: 20px 0;
+            font-weight: 600;
+            text-align: center;
+        }
+
+        .progress-track {
+            width: 100%;
+            height: 12px;
+            background: #e5e7eb;
+            border-radius: 20px;
+            overflow: hidden;
+            margin-top: 10px;
+        }
+
+        .progress-fill {
+            width: 0%;
+            height: 100%;
+            background: #2563eb;
+            transition: width 0.3s ease;
+        }
+
+        .action-button {
+            padding: 12px 22px;
+            border: none;
+            border-radius: 8px;
+            background: #2563eb;
+            color: white;
+            font-size: 15px;
+            cursor: pointer;
+            margin: 5px;
+        }
+
+        .action-button:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+        }
+
+        .stop-button {
+            background: #dc2626;
+        }
+
+        #status {
+            margin-top: 18px;
+            padding: 12px;
+            border-radius: 8px;
+            text-align: center;
+            font-weight: 500;
+            background: #f1f5f9;
+            color: #334155;
+        }
+
+        .student-info {
+            padding: 12px;
+            background: #f1f5f9;
+            border-radius: 8px;
+            margin-bottom: 15px;
+        }
+
+        .button-area {
+            text-align: center;
+        }
+    </style>
+</head>
+
+<body>
+
+    <div class="enrollment-container">
+
+        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:20px; flex-wrap:wrap; gap:12px;">
+            <a href="{{ url_for('home') }}" style="color:#2563eb; text-decoration:none; font-size:13.5px; font-weight:600; display:inline-flex; align-items:center; gap:6px;">
+                <i class="fa-solid fa-arrow-left"></i> Back to Dashboard
+            </a>
+
+            <div class="topbar-right">
+                <div class="user-profile-widget">
+                    <i class="fa-solid fa-circle-user" style="font-size:26px; color:#2563eb;"></i>
+                    <div class="user-meta">
+                        <span class="user-name">{{ session.get('username', 'Administrator') }}</span>
+                        <span class="role-badge role-badge-admin">{{ session.get('role', 'admin') }}</span>
+                    </div>
+                </div>
+
+                <a href="{{ url_for('logout') }}" class="logout-btn" title="Sign out of admin session">
+                    <i class="fa-solid fa-arrow-right-from-bracket"></i>
+                    <span>Logout</span>
+                </a>
+            </div>
+        </div>
+
+        <div class="enrollment-card">
+
+            <h2>Face Enrollment</h2>
+            <p>Select a student and register their face using the webcam.</p>
+
+            <label for="studentSelect"><strong>Select Student</strong></label>
+
+            <select id="studentSelect" class="student-select">
+                <option value="">-- Select Student --</option>
+
+                {% for student in students %}
+                <option value="{{ student['student_id'] }}">
+                    {{ student['name'] }} ({{ student['student_id'] }})
+                </option>
+                {% endfor %}
+            </select>
+
+            <div class="student-info" id="studentInfo">
+                Please select a student before starting.
+            </div>
+
+            <div class="camera-box">
+                <video id="video" autoplay playsinline muted></video>
+            </div>
+
+            <canvas id="canvas" style="display:none;"></canvas>
+
+            <div class="capture-progress">
+                <span id="progressText">Face samples: 0 / 5</span>
+
+                <div class="progress-track">
+                    <div class="progress-fill" id="progressFill"></div>
+                </div>
+            </div>
+
+            <div class="button-area">
+                <button class="action-button" id="startButton" onclick="startEnrollment()">
+                    Start Camera & Capture
+                </button>
+
+                <button class="action-button stop-button" id="stopButton" onclick="stopCamera()" disabled>
+                    Stop Camera
+                </button>
+            </div>
+
+            <div id="status">
+                Select a student to begin face enrollment.
+            </div>
+
+        </div>
+    </div>
+
+    <script>
+        const video = document.getElementById("video");
+        const canvas = document.getElementById("canvas");
+        const studentSelect = document.getElementById("studentSelect");
+        const studentInfo = document.getElementById("studentInfo");
+        const statusBox = document.getElementById("status");
+        const startButton = document.getElementById("startButton");
+        const stopButton = document.getElementById("stopButton");
+        const progressText = document.getElementById("progressText");
+        const progressFill = document.getElementById("progressFill");
+
+        let cameraStream = null;
+        let isCapturing = false;
+
+        studentSelect.addEventListener("change", function () {
+            const selectedOption = this.options[this.selectedIndex];
+
+            if (!this.value) {
+                studentInfo.textContent = "Please select a student.";
+            } else {
+                studentInfo.textContent =
+                    "Selected Student: " + selectedOption.text;
+            }
+        });
+
+        function updateProgress(count) {
+            progressText.textContent = "Face samples: " + count + " / 5";
+            progressFill.style.width = (count / 5 * 100) + "%";
+        }
+
+        function wait(milliseconds) {
+            return new Promise(resolve => setTimeout(resolve, milliseconds));
+        }
+
+        async function startEnrollment() {
+            if (isCapturing) return;
+
+            const studentId = studentSelect.value;
+
+            if (!studentId) {
+                statusBox.textContent = "Please select a student first.";
+                return;
+            }
+
+            startButton.disabled = true;
+            isCapturing = true;
+            updateProgress(0);
+
+            try {
+                statusBox.textContent = "Requesting camera permission...";
+
+                cameraStream = await navigator.mediaDevices.getUserMedia({
+                    video: {
+                        width: { ideal: 640 },
+                        height: { ideal: 480 },
+                        facingMode: "user"
+                    },
+                    audio: false
+                });
+
+                video.srcObject = cameraStream;
+                await video.play();
+
+                await wait(1200);
+
+                if (!isCapturing) return;
+
+                statusBox.textContent =
+                    "Camera ready. Keep one face clearly visible and look at the camera.";
+
+                await wait(1500);
+
+                if (!isCapturing) return;
+
+                const frames = [];
+
+                for (let i = 0; i < 5; i++) {
+                    if (!isCapturing) return;
+
+                    if (video.videoWidth === 0 || video.videoHeight === 0) {
+                        throw new Error("Camera image is not ready. Please retry.");
+                    }
+
+                    canvas.width = video.videoWidth;
+                    canvas.height = video.videoHeight;
+
+                    const context = canvas.getContext("2d");
+                    context.drawImage(video, 0, 0, canvas.width, canvas.height);
+
+                    const imageData = canvas.toDataURL("image/jpeg", 0.85);
+                    frames.push(imageData);
+
+                    updateProgress(i + 1);
+
+                    statusBox.textContent =
+                        "Capturing face samples... " + (i + 1) + " of 5";
+
+                    if (i < 4) {
+                        await wait(1000);
+                    }
+                }
+
+                if (!isCapturing) return;
+
+                statusBox.textContent =
+                    "Sending samples to AI models. Please wait...";
+
+                const response = await fetch("/api/enroll-face", {
+                    method: "POST",
+                    headers: {
+                        "Content-Type": "application/json"
+                    },
+                    body: JSON.stringify({
+                        student_id: studentId,
+                        frames: frames
+                    })
+                });
+
+                const result = await response.json();
+
+                if (!response.ok || !result.success) {
+                    throw new Error(result.message || "Face registration failed.");
+                }
+
+                statusBox.textContent = result.message;
+                statusBox.style.background = "#dcfce7";
+                statusBox.style.color = "#166534";
+
+                studentSelect.disabled = true;
+
+            } catch (error) {
+                statusBox.textContent = error.message;
+                statusBox.style.background = "#fee2e2";
+                statusBox.style.color = "#991b1b";
+
+            } finally {
+                isCapturing = false;
+                startButton.disabled = false;
+                stopCamera();
+            }
+        }
+
+        function stopCamera() {
+            isCapturing = false;
+
+            if (cameraStream) {
+                cameraStream.getTracks().forEach(track => track.stop());
+                cameraStream = null;
+            }
+
+            video.srcObject = null;
+            stopButton.disabled = true;
+            startButton.disabled = false;
+        }
+
+        // Enable Stop Camera after the camera starts.
+        video.addEventListener("playing", function () {
+            stopButton.disabled = false;
+        });
+
+    </script>
+
+</body>
+
+</html>

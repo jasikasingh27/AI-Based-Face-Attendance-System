@@ -1,0 +1,298 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Student Account Created | FaceAttend AI</title>
+
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+
+    <style>
+        .created-container {
+            max-width: 680px;
+            margin: 40px auto;
+            padding: 20px;
+        }
+
+        .created-card {
+            background: #ffffff;
+            border-radius: 16px;
+            padding: 36px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.08);
+            border: 1px solid #e2e8f0;
+        }
+
+        .success-header {
+            text-align: center;
+            margin-bottom: 28px;
+        }
+
+        .success-icon-badge {
+            width: 70px;
+            height: 70px;
+            background: #dcfce7;
+            color: #16a34a;
+            border-radius: 50%;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 34px;
+            margin-bottom: 16px;
+        }
+
+        .credentials-box {
+            background: #0f172a;
+            color: #ffffff;
+            border-radius: 12px;
+            padding: 24px;
+            margin: 24px 0;
+            box-shadow: 0 4px 15px rgba(15, 23, 42, 0.2);
+        }
+
+        .credential-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 10px 0;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.12);
+        }
+
+        .credential-item:last-child {
+            border-bottom: none;
+        }
+
+        .cred-label {
+            color: #94a3b8;
+            font-size: 13.5px;
+            font-weight: 500;
+        }
+
+        .cred-val-wrap {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .cred-val {
+            font-family: 'Consolas', 'Courier New', monospace;
+            font-size: 16px;
+            font-weight: 700;
+            color: #60a5fa;
+            letter-spacing: 0.5px;
+        }
+
+        .copy-pill-btn {
+            background: rgba(255, 255, 255, 0.12);
+            border: none;
+            color: #ffffff;
+            padding: 5px 10px;
+            border-radius: 6px;
+            font-size: 12px;
+            cursor: pointer;
+            transition: 0.2s ease;
+            display: inline-flex;
+            align-items: center;
+            gap: 5px;
+        }
+
+        .copy-pill-btn:hover {
+            background: #2563eb;
+        }
+
+        .one-time-warning {
+            background: #fffbeb;
+            border-left: 4px solid #f59e0b;
+            padding: 14px 16px;
+            border-radius: 8px;
+            color: #92400e;
+            font-size: 13px;
+            line-height: 1.5;
+            margin-bottom: 24px;
+        }
+
+        .student-details-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 12px;
+            background: #f8fafc;
+            padding: 16px;
+            border-radius: 10px;
+            font-size: 13.5px;
+            margin-bottom: 20px;
+        }
+
+        .action-row {
+            display: flex;
+            gap: 12px;
+            flex-wrap: wrap;
+            margin-top: 26px;
+        }
+
+        .btn-primary-action {
+            flex: 1;
+            padding: 12px 18px;
+            background: #2563eb;
+            color: white;
+            text-align: center;
+            text-decoration: none;
+            border-radius: 8px;
+            font-weight: 600;
+            font-size: 14px;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+        }
+
+        .btn-primary-action:hover {
+            background: #1d4ed8;
+        }
+
+        .btn-secondary-action {
+            padding: 12px 18px;
+            background: #f1f5f9;
+            color: #334155;
+            text-align: center;
+            text-decoration: none;
+            border-radius: 8px;
+            font-weight: 600;
+            font-size: 14px;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+        }
+
+        .btn-secondary-action:hover {
+            background: #e2e8f0;
+        }
+    </style>
+</head>
+
+<body style="background: #f4f6fb;">
+
+    <div class="created-container">
+
+        <div class="created-card">
+
+            <div class="success-header">
+                <div class="success-icon-badge">
+                    <i class="fa-solid fa-check"></i>
+                </div>
+                <h1 style="font-size: 24px; color: #0f172a; margin-bottom: 6px;">Student Account Created</h1>
+                <p style="color: #64748b; font-size: 14px;">The student profile and login credentials were created automatically.</p>
+            </div>
+
+            <!-- Student Profile Summary -->
+            <div class="student-details-grid">
+                <div>
+                    <span style="color:#64748b;">Full Name:</span>
+                    <strong style="display:block; color:#1e293b;">{{ student.name }}</strong>
+                </div>
+                <div>
+                    <span style="color:#64748b;">Roll Number:</span>
+                    <strong style="display:block; color:#1e293b;">{{ student.roll_number }}</strong>
+                </div>
+                <div>
+                    <span style="color:#64748b;">Department:</span>
+                    <strong style="display:block; color:#1e293b;">{{ student.department }}</strong>
+                </div>
+                <div>
+                    <span style="color:#64748b;">Email:</span>
+                    <strong style="display:block; color:#1e293b;">{{ student.email }}</strong>
+                </div>
+            </div>
+
+            <!-- Credentials Box (Shown Only Once) -->
+            <div class="credentials-box">
+                <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:14px;">
+                    <span style="font-size:12px; font-weight:700; text-transform:uppercase; letter-spacing:1px; color:#94a3b8;">
+                        <i class="fa-solid fa-key" style="margin-right:6px; color:#60a5fa;"></i> Student Login Credentials
+                    </span>
+                    <button type="button" class="copy-pill-btn" onclick="copyAllCredentials()">
+                        <i class="fa-solid fa-copy"></i> Copy All
+                    </button>
+                </div>
+
+                <div class="credential-item">
+                    <span class="cred-label">Login Username (Student ID)</span>
+                    <div class="cred-val-wrap">
+                        <span class="cred-val" id="cred-username">{{ student.student_id }}</span>
+                        <button type="button" class="copy-pill-btn" onclick="copyText('cred-username')">
+                            <i class="fa-regular fa-copy"></i>
+                        </button>
+                    </div>
+                </div>
+
+                <div class="credential-item">
+                    <span class="cred-label">Temporary Password</span>
+                    <div class="cred-val-wrap">
+                        <span class="cred-val" id="cred-password">{{ student.temp_password }}</span>
+                        <button type="button" class="copy-pill-btn" onclick="copyText('cred-password')">
+                            <i class="fa-regular fa-copy"></i>
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- One-Time Security Warning -->
+            <div class="one-time-warning">
+                <div style="font-weight:700; margin-bottom:3px; display:flex; align-items:center; gap:6px;">
+                    <i class="fa-solid fa-triangle-exclamation"></i>
+                    <span>SHOWN ONLY ONCE</span>
+                </div>
+                <p>
+                    Please copy and share these credentials with the student now. For security purposes, this temporary password will <strong>not be displayed again</strong>.
+                    The student is required to set a new password on their first login.
+                </p>
+            </div>
+
+            <!-- Actions Row -->
+            <div class="action-row">
+                <a href="{{ url_for('face_enrollment') }}" class="btn-primary-action">
+                    <i class="fa-solid fa-camera"></i>
+                    <span>Enroll Face Biometrics</span>
+                </a>
+
+                <a href="{{ url_for('students') }}" class="btn-secondary-action">
+                    <i class="fa-solid fa-users"></i>
+                    <span>View Student List</span>
+                </a>
+
+                <a href="{{ url_for('add_student') }}" class="btn-secondary-action">
+                    <i class="fa-solid fa-user-plus"></i>
+                    <span>Add Another</span>
+                </a>
+            </div>
+
+        </div>
+
+    </div>
+
+    <script>
+        function copyText(elementId) {
+            const text = document.getElementById(elementId).innerText.trim();
+            navigator.clipboard.writeText(text).then(() => {
+                alert('Copied to clipboard: ' + text);
+            }).catch(err => {
+                console.error('Could not copy:', err);
+            });
+        }
+
+        function copyAllCredentials() {
+            const username = document.getElementById('cred-username').innerText.trim();
+            const password = document.getElementById('cred-password').innerText.trim();
+            const message = `FaceAttend AI - Student Login Credentials\nStudent ID: ${username}\nTemporary Password: ${password}\nNote: You will be required to change this temporary password on your first login.`;
+            navigator.clipboard.writeText(message).then(() => {
+                alert('All credentials copied to clipboard!');
+            }).catch(err => {
+                console.error('Could not copy:', err);
+            });
+        }
+    </script>
+
+</body>
+
+</html>

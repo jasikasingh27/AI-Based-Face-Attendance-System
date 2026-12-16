@@ -1,0 +1,374 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Live Attendance | Face Attendance System</title>
+
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+
+    <style>
+        .live-container {
+            max-width: 1050px;
+            margin: 35px auto;
+            padding: 20px;
+        }
+
+        .live-card {
+            background: var(--card-bg, #ffffff);
+            padding: 25px;
+            border-radius: 15px;
+            box-shadow: 0 4px 18px rgba(0, 0, 0, 0.08);
+        }
+
+        .live-card h2 {
+            margin-bottom: 10px;
+        }
+
+        .camera-box {
+            max-width: 750px;
+            margin: 25px auto;
+            background: #111;
+            border-radius: 12px;
+            overflow: hidden;
+        }
+
+        #video {
+            width: 100%;
+            display: block;
+            transform: scaleX(-1);
+        }
+
+        .status-box {
+            padding: 18px;
+            margin: 20px 0;
+            border-radius: 10px;
+            text-align: center;
+            background: #eff6ff;
+            color: #1e40af;
+            font-weight: 600;
+        }
+
+        .student-details {
+            padding: 18px;
+            border-radius: 10px;
+            background: #f1f5f9;
+            margin: 15px 0;
+        }
+
+        .student-details p {
+            margin: 8px 0;
+        }
+
+        .button-area {
+            text-align: center;
+            margin-top: 20px;
+        }
+
+        .action-button {
+            padding: 12px 25px;
+            border: none;
+            border-radius: 8px;
+            background: #2563eb;
+            color: white;
+            font-size: 15px;
+            cursor: pointer;
+            margin: 5px;
+        }
+
+        .stop-button {
+            background: #dc2626;
+        }
+
+        .action-button:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+        }
+
+        .back-link {
+            display: inline-block;
+            margin-bottom: 20px;
+            color: #2563eb;
+            text-decoration: none;
+        }
+    </style>
+</head>
+
+<body>
+
+    <div class="live-container">
+
+        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:20px; flex-wrap:wrap; gap:12px;">
+            <a href="{{ url_for('home') }}" style="color:#2563eb; text-decoration:none; font-size:13.5px; font-weight:600; display:inline-flex; align-items:center; gap:6px;">
+                <i class="fa-solid fa-arrow-left"></i> Back to Dashboard
+            </a>
+
+            <div class="topbar-right">
+                <div class="user-profile-widget">
+                    <i class="fa-solid fa-circle-user" style="font-size:26px; color:#2563eb;"></i>
+                    <div class="user-meta">
+                        <span class="user-name">{{ session.get('username', 'Administrator') }}</span>
+                        <span class="role-badge role-badge-admin">{{ session.get('role', 'admin') }}</span>
+                    </div>
+                </div>
+
+                <a href="{{ url_for('logout') }}" class="logout-btn" title="Sign out of admin session">
+                    <i class="fa-solid fa-arrow-right-from-bracket"></i>
+                    <span>Logout</span>
+                </a>
+            </div>
+        </div>
+
+        <div class="live-card">
+
+            <h2>Live Face Attendance</h2>
+
+            <p>
+                Start the webcam to recognize registered students
+                and mark their attendance automatically.
+            </p>
+
+            <div class="camera-box">
+                <video id="video" autoplay playsinline muted></video>
+            </div>
+
+            <div class="button-area">
+
+                <button class="action-button" id="startButton" onclick="startAttendance()">
+                    Start Camera
+                </button>
+
+                <button class="action-button stop-button" id="stopButton" onclick="stopAttendance()" disabled>
+                    Stop Camera
+                </button>
+
+            </div>
+
+            <div class="status-box" id="status">
+                Camera is currently stopped.
+            </div>
+
+            <div class="student-details">
+
+                <h3>Recognition Details</h3>
+
+                <p>
+                    <strong>Student Name:</strong>
+                    <span id="studentName">---</span>
+                </p>
+
+                <p>
+                    <strong>Student ID:</strong>
+                    <span id="studentId">---</span>
+                </p>
+
+                <p>
+                    <strong>Similarity:</strong>
+                    <span id="similarity">---</span>
+                </p>
+
+                <p>
+                    <strong>Attendance Status:</strong>
+                    <span id="attendanceStatus">Waiting</span>
+                </p>
+
+            </div>
+
+        </div>
+    </div>
+
+    <script>
+
+        const video = document.getElementById("video");
+
+        const startButton = document.getElementById("startButton");
+        const stopButton = document.getElementById("stopButton");
+
+        const statusBox = document.getElementById("status");
+
+        const studentName = document.getElementById("studentName");
+        const studentId = document.getElementById("studentId");
+        const similarity = document.getElementById("similarity");
+        const attendanceStatus = document.getElementById("attendanceStatus");
+
+        let cameraStream = null;
+        let isRunning = false;
+
+        function wait(milliseconds) {
+            return new Promise(resolve => setTimeout(resolve, milliseconds));
+        }
+
+        async function startAttendance() {
+
+            if (isRunning) return;
+
+            try {
+
+                statusBox.textContent = "Requesting camera permission...";
+
+                cameraStream = await navigator.mediaDevices.getUserMedia({
+                    video: {
+                        width: { ideal: 640 },
+                        height: { ideal: 480 },
+                        facingMode: "user"
+                    },
+                    audio: false
+                });
+
+                video.srcObject = cameraStream;
+
+                await video.play();
+
+                isRunning = true;
+
+                startButton.disabled = true;
+                stopButton.disabled = false;
+
+                statusBox.textContent = "Camera started. Looking for a face...";
+
+                processFrames();
+
+            } catch (error) {
+
+                statusBox.textContent =
+                    "Camera error: " + error.message;
+
+                stopAttendance();
+
+            }
+        }
+
+        async function processFrames() {
+
+            const canvas = document.createElement("canvas");
+            const context = canvas.getContext("2d");
+
+            while (isRunning) {
+
+                try {
+
+                    if (video.videoWidth === 0) {
+                        await wait(500);
+                        continue;
+                    }
+
+                    canvas.width = video.videoWidth;
+                    canvas.height = video.videoHeight;
+
+                    context.drawImage(
+                        video,
+                        0,
+                        0,
+                        canvas.width,
+                        canvas.height
+                    );
+
+                    const frame = canvas.toDataURL("image/jpeg", 0.75);
+
+                    const response = await fetch("/api/live-attendance", {
+                        method: "POST",
+                        headers: {
+                            "Content-Type": "application/json"
+                        },
+                        body: JSON.stringify({
+                            frame: frame
+                        })
+                    });
+
+                    const result = await response.json();
+
+                    if (!isRunning) break;
+
+                    if (!response.ok || !result.success) {
+                        statusBox.textContent =
+                            result.message || "Recognition request failed.";
+                    } else {
+
+                        statusBox.textContent = result.message;
+
+                        if (result.name) {
+                            studentName.textContent = result.name;
+                        }
+
+                        if (result.student_id) {
+                            studentId.textContent = result.student_id;
+                        }
+
+                        if (result.similarity !== undefined) {
+                            similarity.textContent =
+                                (result.similarity * 100).toFixed(1) + "%";
+                        }
+
+                        if (result.status === "PRESENT") {
+
+                            attendanceStatus.textContent = "Present";
+
+                        } else if (result.status === "ALREADY_MARKED") {
+
+                            attendanceStatus.textContent = "Already Marked";
+
+                        } else if (result.status === "VERIFYING") {
+
+                            attendanceStatus.textContent =
+                                "Verifying " + result.count + "/3";
+
+                        } else if (result.status === "UNKNOWN") {
+
+                            studentName.textContent = "Unknown Person";
+                            studentId.textContent = "---";
+                            attendanceStatus.textContent = "Not Recognized";
+
+                        } else if (result.status === "NO_FACE") {
+
+                            studentName.textContent = "---";
+                            studentId.textContent = "---";
+                            similarity.textContent = "---";
+                            attendanceStatus.textContent = "Waiting";
+
+                        } else if (result.status === "MULTIPLE_FACES") {
+
+                            attendanceStatus.textContent =
+                                "Multiple Faces Detected";
+                        }
+                    }
+
+                } catch (error) {
+
+                    if (isRunning) {
+                        statusBox.textContent =
+                            "Connection error: " + error.message;
+                    }
+
+                }
+
+                await wait(700);
+            }
+        }
+
+        function stopAttendance() {
+
+            isRunning = false;
+
+            if (cameraStream) {
+
+                cameraStream.getTracks().forEach(track => track.stop());
+
+                cameraStream = null;
+            }
+
+            video.srcObject = null;
+
+            startButton.disabled = false;
+            stopButton.disabled = true;
+
+            statusBox.textContent = "Camera stopped.";
+
+        }
+
+    </script>
+
+</body>
+
+</html>

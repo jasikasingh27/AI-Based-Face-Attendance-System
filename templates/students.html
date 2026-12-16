@@ -1,0 +1,106 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Manage Students - FaceAttend AI</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+</head>
+
+<body style="background:#f4f6fb;">
+
+    <div class="main-content" style="max-width: 1100px; margin: 0 auto; padding: 30px 20px;">
+
+        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:25px; flex-wrap:wrap; gap:16px;">
+            <div>
+                <a href="{{ url_for('home') }}" style="color:#2563eb; text-decoration:none; font-size:13.5px; font-weight:600; display:inline-flex; align-items:center; gap:6px; margin-bottom:8px;">
+                    <i class="fa-solid fa-arrow-left"></i> Back to Dashboard
+                </a>
+                <h1 style="font-size:26px;">Manage Students</h1>
+                <p style="color:#64748b;">View and manage registered students in the system.</p>
+            </div>
+
+            <div class="topbar-right">
+                <a href="{{ url_for('add_student') }}" class="btn" style="background:#2563eb; color:white; padding:8px 16px; border-radius:8px; text-decoration:none; font-size:13.5px; font-weight:600; display:inline-flex; align-items:center; gap:6px;">
+                    <i class="fa-solid fa-user-plus"></i> Add Student
+                </a>
+
+                <div class="user-profile-widget">
+                    <i class="fa-solid fa-circle-user" style="font-size:28px; color:#2563eb;"></i>
+                    <div class="user-meta">
+                        <span class="user-name">{{ session.get('username', 'Administrator') }}</span>
+                        <span class="role-badge role-badge-admin">{{ session.get('role', 'admin') }}</span>
+                    </div>
+                </div>
+
+                <a href="{{ url_for('logout') }}" class="logout-btn" title="Sign out of admin session">
+                    <i class="fa-solid fa-arrow-right-from-bracket"></i>
+                    <span>Logout</span>
+                </a>
+            </div>
+        </div>
+
+        <!-- Flash Messages -->
+        {% with messages = get_flashed_messages(with_categories=true) %}
+        {% if messages %}
+        <div class="alert-container">
+            {% for category, message in messages %}
+            <div class="alert alert-{{ 'error' if category == 'error' else ('success' if category == 'success' else ('warning' if category == 'warning' else 'info')) }}">
+                <i class="fa-solid {{ 'fa-circle-exclamation' if category in ['error', 'warning'] else 'fa-circle-check' }}"></i>
+                <span>{{ message }}</span>
+            </div>
+            {% endfor %}
+        </div>
+        {% endif %}
+        {% endwith %}
+
+        <div class="stat-card" style="box-shadow: 0 4px 15px rgba(0,0,0,0.05); padding: 25px;">
+            <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:18px;">
+                <h2 style="font-size:18px;">Registered Students ({{ students|length }})</h2>
+                <a href="{{ url_for('face_enrollment') }}" style="color:#2563eb; text-decoration:none; font-size:13px; font-weight:600;">
+                    <i class="fa-solid fa-camera"></i> Enroll Face Biometrics &rarr;
+                </a>
+            </div>
+
+            {% if students %}
+            <div style="overflow-x:auto;">
+                <table style="width:100%; border-collapse:collapse; text-align:left;">
+                    <thead>
+                        <tr>
+                            <th>Student ID</th>
+                            <th>Name</th>
+                            <th>Roll Number</th>
+                            <th>Department</th>
+                            <th>Semester</th>
+                            <th>Email</th>
+                        </tr>
+                    </thead>
+
+                    <tbody>
+                        {% for student in students %}
+                        <tr>
+                            <td>{{ student['student_id'] }}</td>
+                            <td>{{ student['name'] }}</td>
+                            <td>{{ student['roll_number'] }}</td>
+                            <td>{{ student['department'] }}</td>
+                            <td>{{ student['semester'] }}</td>
+                            <td>{{ student['email'] or '-' }}</td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+
+            {% else %}
+            <p>No students registered yet.</p>
+            {% endif %}
+        </div>
+
+        <p><a href="{{ url_for('home') }}">← Back to Dashboard</a></p>
+    </div>
+
+</body>
+
+</html>
